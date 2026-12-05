@@ -1,4 +1,4 @@
-<section class="hero">
+<!-- <section class="hero">
   <h1>Welcome to SahayHub</h1>
   <section class="health">
     @switch (status()) {
@@ -11,4 +11,13 @@
     A community platform that connects people who have surplus with people in need,
     and makes civic problems visible and trackable.
   </p>
+</section> -->
+
+<section class="health">
+  @switch (status()) {
+    @case ('loading') { <p>Checking backend...</p> }
+    @case ('ok') { <p class="ok">Backend status: ok ({{ serviceName() }})</p> }
+    @case ('db-down') { <p class="warn">Server is running, but the database is down</p> }
+    @case ('error') { <p class="error">Backend unreachable</p> }
+  }
 </section>
