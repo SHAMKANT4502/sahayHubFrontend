@@ -3,7 +3,12 @@
   <nav class="nav-links">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
     <span class="placeholder">Donations</span>
-    <span class="placeholder">Login</span>
+    @if (auth.user(); as user) {
+      <span class="user">{{ user.phone }}</span>
+      <button type="button" class="logout" (click)="logout()">Logout</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Login</a>
+    }
   </nav>
 </header>
 

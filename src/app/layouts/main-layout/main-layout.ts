@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthStore } from '../../core/services/auth-store';
 
 @Component({
   selector: 'app-main-layout',
@@ -8,5 +9,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   styleUrl: './main-layout.scss',
 })
 export class MainLayout {
+  auth = inject(AuthStore);
+  private router = inject(Router);
   currentYear = new Date().getFullYear();
+
+  async logout(): Promise<void> {
+    await this.auth.logout();
+    await this.router.navigateByUrl('/');
+  }
 }
