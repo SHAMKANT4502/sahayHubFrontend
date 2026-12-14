@@ -1,7 +1,8 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { Subscription, finalize, map, take, timer } from 'rxjs';
 import { AuthApi } from '../../../core/services/auth-api';
 import { AuthStore } from '../../../core/services/auth-store';
 import { apiErrorMessage } from '../../../core/utils/api-error';
@@ -25,7 +26,7 @@ export class Login {
   loading = signal(false);
   error = signal('');
   cooldown = signal(0);
-  private timer?: ReturnType<typeof setInterval>;
+  private cooldownSub?: Subscription;
 
   // Same rules as the backend, so users get instant feedback
   phoneForm = this.fb.nonNullable.group({
@@ -35,11 +36,7 @@ export class Login {
     otp: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
 
-  constructor() {
-    this.destroyRef.onDestroy(() => clearInterval(this.timer));
-  }
-
-  async sendOtp(): Promise<void> {
+  sendOtp(): void {
     if (this.cooldown() > 0 || this.loading()) return;
     if (this.phoneForm.invalid) {
       this.phoneForm.markAllAsTouched();
@@ -47,19 +44,24 @@ export class Login {
     }
     this.loading.set(true);
     this.error.set('');
-    try {
-      await firstValueFrom(this.api.requestOtp(this.phoneForm.controls.phone.value));
-      this.otpForm.reset();
-      this.step.set('otp');
-      this.startCooldown();
-    } catch (err) {
-      this.error.set(apiErrorMessage(err));
-    } finally {
-      this.loading.set(false);
-    }
+
+    this.api
+      .requestOtp(this.phoneForm.controls.phone.value)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef), // cancel if the user leaves the page
+        finalize(() => this.loading.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.otpForm.reset();
+          this.step.set('otp');
+          this.startCooldown();
+        },
+        error: (err: unknown) => this.error.set(apiErrorMessage(err)),
+      });
   }
 
-  async verify(): Promise<void> {
+  verify(): void {
     if (this.loading()) return;
     if (this.otpForm.invalid) {
       this.otpForm.markAllAsTouched();
@@ -67,18 +69,22 @@ export class Login {
     }
     this.loading.set(true);
     this.error.set('');
-    try {
-      await this.auth.login(
-        this.phoneForm.controls.phone.value,
-        this.otpForm.controls.otp.value,
-      );
-      await this.router.navigateByUrl('/');
-    } catch (err) {
-      this.error.set(apiErrorMessage(err));
-      this.otpForm.reset();
-    } finally {
-      this.loading.set(false);
-    }
+
+    this.auth
+      .login(this.phoneForm.controls.phone.value, this.otpForm.controls.otp.value)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.router.navigateByUrl('/');
+        },
+        error: (err: unknown) => {
+          this.error.set(apiErrorMessage(err));
+          this.otpForm.reset();
+        },
+      });
   }
 
   changeNumber(): void {
@@ -87,11 +93,15 @@ export class Login {
   }
 
   private startCooldown(): void {
-    clearInterval(this.timer);
-    this.cooldown.set(RESEND_SECONDS);
-    this.timer = setInterval(() => {
-      this.cooldown.update((s) => s - 1);
-      if (this.cooldown() <= 0) clearInterval(this.timer);
-    }, 1000);
+    this.cooldownSub?.unsubscribe(); // restart cleanly if one is already running
+
+    // timer(0, 1000): ticks 0, 1, 2 ... one per second. take() stops it after 61 ticks.
+    this.cooldownSub = timer(0, 1000)
+      .pipe(
+        take(RESEND_SECONDS + 1),
+        map((tick) => RESEND_SECONDS - tick), // 60, 59, ... 0
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((left) => this.cooldown.set(left));
   }
 }
