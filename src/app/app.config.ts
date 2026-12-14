@@ -11,7 +11,9 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(),
     provideAppInitializer(() => {
-      inject(AuthStore).restoreSession(); // deliberately not awaited, so a slow server can't block startup
+      // Not returned on purpose: a slow server must not block the app from starting.
+      // Without .subscribe() nothing would run, because Observables are lazy.
+      inject(AuthStore).restoreSession().subscribe();
     }),
   ]
 };
