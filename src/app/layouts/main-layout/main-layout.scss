@@ -40,6 +40,16 @@
     opacity: 0.6;
     cursor: default;
   }
+
+  .user { color: #fff; font-weight: 600; }
+  .logout {
+    background: none;
+    border: 1px solid #c8e6c9;
+    color: #fff;
+    border-radius: 4px;
+    padding: 0.2rem 0.6rem;
+    cursor: pointer;
+  }
 }
 
 .content {

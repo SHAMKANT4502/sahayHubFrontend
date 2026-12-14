@@ -1,0 +1,56 @@
+<section class="login">
+  <h1>Log in to SahayHub</h1>
+
+  @if (step() === 'phone') {
+    <form [formGroup]="phoneForm" (ngSubmit)="sendOtp()" novalidate>
+      <label for="phone">Mobile number</label>
+      <div class="phone-row">
+        <span class="prefix">+91</span>
+        <input
+          id="phone"
+          type="tel"
+          inputmode="numeric"
+          autocomplete="tel-national"
+          maxlength="10"
+          placeholder="10-digit number"
+          formControlName="phone"
+        />
+      </div>
+      @if (phoneForm.controls.phone.touched && phoneForm.controls.phone.invalid) {
+        <p class="field-error">Enter a valid 10-digit mobile number starting with 6 to 9.</p>
+      }
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Sending...' : 'Send OTP' }}
+      </button>
+    </form>
+  } @else {
+    <p class="hint">We sent a 6-digit code to +91 {{ phoneForm.controls.phone.value }}.</p>
+    <form [formGroup]="otpForm" (ngSubmit)="verify()" novalidate>
+      <label for="otp">Enter OTP</label>
+      <input
+        id="otp"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        formControlName="otp"
+      />
+      @if (otpForm.controls.otp.touched && otpForm.controls.otp.invalid) {
+        <p class="field-error">The OTP is 6 digits.</p>
+      }
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Checking...' : 'Verify and log in' }}
+      </button>
+    </form>
+    <div class="actions">
+      <button type="button" class="link" [disabled]="cooldown() > 0 || loading()" (click)="sendOtp()">
+        {{ cooldown() > 0 ? 'Resend OTP in ' + cooldown() + 's' : 'Resend OTP' }}
+      </button>
+      <button type="button" class="link" (click)="changeNumber()">Change number</button>
+    </div>
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+</section>
