@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Observable, catchError, defer, firstValueFrom, map, of } from 'rxjs';
 import { PublicUser, VerifyOtpResponse } from '../models/auth';
 import { AuthApi } from './auth-api';
 import { TokenStorage } from './token-storage';
@@ -51,16 +51,32 @@ export class AuthStore {
     }
   }
 
-  async logout(): Promise<void> {
-    const saved = this.storage.get();
-    this.clearLocal();
-    if (saved) {
-      try {
-        await firstValueFrom(this.api.logout(saved));
-      } catch {
-        /* already logged out locally. The server token expires on its own. */
-      }
-    }
+  // async logout(): Promise<void> {
+  //   const saved = this.storage.get();
+  //   this.clearLocal();
+  //   if (saved) {
+  //     try {
+  //       await firstValueFrom(this.api.logout(saved));
+  //     } catch {
+  //       /* already logged out locally. The server token expires on its own. */
+  //     }
+  //   }
+  // }
+
+  logout(): Observable<void> {
+    // defer: nothing happens until someone subscribes
+    return defer((): Observable<void> => {
+      const saved = this.storage.get();
+      this.clearLocal(); // log out locally first, at once
+
+      if (!saved) return of(undefined);
+
+      return this.api.logout(saved).pipe(
+        map((): void => undefined),
+        // if the server call fails, the user is still logged out locally
+        catchError(() => of(undefined)),
+      );
+    });
   }
 
   private clearLocal(): void {

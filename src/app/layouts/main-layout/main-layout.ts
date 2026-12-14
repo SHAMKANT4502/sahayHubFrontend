@@ -13,8 +13,9 @@ export class MainLayout {
   private router = inject(Router);
   currentYear = new Date().getFullYear();
 
-  async logout(): Promise<void> {
-    await this.auth.logout();
-    await this.router.navigateByUrl('/');
+  logout(): void {
+    this.auth.logout().subscribe(() => {
+      this.router.navigateByUrl('/');
+    });
   }
 }
