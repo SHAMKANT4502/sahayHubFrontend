@@ -36,6 +36,12 @@ export class Login {
     otp: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
 
+  /**
+   * send Otp
+   *
+   * @return {*}  {void}
+   * @memberof Login
+   */
   sendOtp(): void {
     if (this.cooldown() > 0 || this.loading()) return;
     if (this.phoneForm.invalid) {
@@ -44,9 +50,9 @@ export class Login {
     }
     this.loading.set(true);
     this.error.set('');
-
+    const phoneNumber = this.phoneForm.controls.phone.value;
     this.api
-      .requestOtp(this.phoneForm.controls.phone.value)
+      .requestOtp(phoneNumber)
       .pipe(
         takeUntilDestroyed(this.destroyRef), // cancel if the user leaves the page
         finalize(() => this.loading.set(false)),
@@ -61,6 +67,12 @@ export class Login {
       });
   }
 
+  /**
+   * verify OTP
+   *
+   * @return {*}  {void}
+   * @memberof Login
+   */
   verify(): void {
     if (this.loading()) return;
     if (this.otpForm.invalid) {
@@ -69,9 +81,11 @@ export class Login {
     }
     this.loading.set(true);
     this.error.set('');
+    const phoneNumber = this.phoneForm.controls.phone.value;
+    const otp = this.otpForm.controls.otp.value;
 
     this.auth
-      .login(this.phoneForm.controls.phone.value, this.otpForm.controls.otp.value)
+      .login(phoneNumber, otp)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.loading.set(false)),
@@ -87,11 +101,22 @@ export class Login {
       });
   }
 
+  /**
+   * change Number
+   *
+   * @memberof Login
+   */
   changeNumber(): void {
     this.step.set('phone');
     this.error.set('');
   }
 
+  /**
+   * start cooldown
+   *
+   * @private
+   * @memberof Login
+   */
   private startCooldown(): void {
     this.cooldownSub?.unsubscribe(); // restart cleanly if one is already running
 
