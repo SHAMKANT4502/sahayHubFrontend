@@ -1,9 +1,21 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, catchError, defer, finalize, map, of, switchMap, tap } from 'rxjs';
-import { PublicUser, VerifyOtpResponse } from '../models/auth';
+import {
+  BehaviorSubject, Observable, catchError, defer, filter, finalize, map, of,
+  shareReplay, switchMap, take, tap, throwError, timeout,
+} from 'rxjs';
+import { PublicUser, Session, VerifyOtpResponse } from '../models/auth';
 import { AuthApi } from './auth-api';
 import { TokenStorage } from './token-storage';
+
+const NO_REFRESH_TOKEN = 'NO_REFRESH_TOKEN';
+
+// A 401 from the refresh call (or no saved token) means the session is really over.
+// Network errors are different: keep the token and let the user try again.
+export function isSessionDeadError(err: unknown): boolean {
+  if (err instanceof HttpErrorResponse) return err.status === 401;
+  return err instanceof Error && err.message === NO_REFRESH_TOKEN;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthStore {
@@ -13,16 +25,26 @@ export class AuthStore {
   private _user = signal<PublicUser | null>(null);
   private _accessToken = signal<string | null>(null);
   private _initialized = signal(false);
+  private ready = new BehaviorSubject<boolean>(false);
+  private refreshInFlight$: Observable<Session> | null = null;
 
   readonly user = this._user.asReadonly();
   readonly accessToken = this._accessToken.asReadonly();
   readonly isLoggedIn = computed(() => this._user() !== null);
-  // true once the startup session check has finished (guards will use this on Day 8)
   readonly initialized = this._initialized.asReadonly();
+  // Emits once, when the startup session check has finished. Guards wait for this.
+  readonly ready$: Observable<boolean> = this.ready.pipe(filter((r) => r), take(1));
 
+  /**
+   * login user function
+   *
+   * @param {string} phone
+   * @param {string} otp
+   * @return {*}  {Observable<VerifyOtpResponse>}
+   * @memberof AuthStore
+   */
   login(phone: string, otp: string): Observable<VerifyOtpResponse> {
     return this.api.verifyOtp(phone, otp).pipe(
-      // tap = do something on the way through, without changing the value
       tap((res) => {
         this._accessToken.set(res.accessToken);
         this.storage.set(res.refreshToken);
@@ -31,50 +53,95 @@ export class AuthStore {
     );
   }
 
-  // Runs once at app start: turn a saved refresh token back into a logged-in user
-  restoreSession(): Observable<void> {
-    return defer((): Observable<void> => {
-      const saved = this.storage.get();
-      if (!saved) return of(undefined);
-
-      return this.api.refresh(saved).pipe(
+  /**
+   *Single-flight: everyone who asks while a refresh is running shares the same call.
+   *
+   * @return {*}  {Observable<Session>}
+   * @memberof AuthStore
+   */
+  refreshSession(): Observable<Session> {
+    if (!this.refreshInFlight$) {
+      this.refreshInFlight$ = defer(() => {
+        const saved = this.storage.get();
+        return saved
+          ? this.api.refresh(saved)
+          : throwError(() => new Error(NO_REFRESH_TOKEN));
+      }).pipe(
         tap((session) => {
-          this.storage.set(session.refreshToken); // tokens rotate, so always save the new one
+          this.storage.set(session.refreshToken); // tokens rotate: always keep the newest
           this._accessToken.set(session.accessToken);
         }),
-        // switchMap = once the refresh is done, start the /me call
-        switchMap((session) => this.api.me(session.accessToken)),
+        finalize(() => {
+          this.refreshInFlight$ = null;
+        }),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+    }
+    return this.refreshInFlight$;
+  }
+
+  /**
+   *Runs once at app start: turn a saved refresh token back into a logged-in user
+   *
+   * @return {*}  {Observable<void>}
+   * @memberof AuthStore
+   */
+  restoreSession(): Observable<void> {
+    return defer((): Observable<void> => {
+      if (!this.storage.get()) return of(undefined);
+
+      return this.refreshSession().pipe(
+        switchMap(() => this.api.me()),
         tap((me) => this._user.set(me.user)),
         map((): void => undefined),
+        timeout(10000), // a hung server must not block the app forever
         catchError((err: unknown) => {
-          // Only a 401 means the saved session is really dead.
-          // A network error keeps the token, so one offline moment doesn't log the user out.
-          if (err instanceof HttpErrorResponse && err.status === 401) {
-            this.clearLocal();
-          }
+          if (isSessionDeadError(err)) this.clearLocal();
           return of(undefined);
         }),
       );
     }).pipe(
-      // finalize runs on success, error or cancel, so the flag is always set
-      finalize(() => this._initialized.set(true)),
+      finalize(() => {
+        this._initialized.set(true);
+        this.ready.next(true);
+      }),
     );
   }
 
+  /**
+   * Used by the interceptor when the server says the session is over
+   *
+   * @memberof AuthStore
+   */
+  expireSession(): void {
+    this.clearLocal();
+  }
+
+  /**
+   * logout user 
+   *
+   * @return {*}  {Observable<void>}
+   * @memberof AuthStore
+   */
   logout(): Observable<void> {
     return defer((): Observable<void> => {
       const saved = this.storage.get();
-      this.clearLocal(); // log out locally first, at once
-
+      this.clearLocal();
       if (!saved) return of(undefined);
 
       return this.api.logout(saved).pipe(
         map((): void => undefined),
-        catchError(() => of(undefined)), // the user is logged out locally even if this fails
+        catchError(() => of(undefined)),
       );
     });
   }
 
+  /**
+   * clear local storage.
+   *
+   * @private
+   * @memberof AuthStore
+   */
   private clearLocal(): void {
     this._user.set(null);
     this._accessToken.set(null);
