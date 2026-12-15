@@ -1,0 +1,19 @@
+<section class="account">
+  <h1>My account</h1>
+
+  @if (loading()) { <p>Loading...</p> }
+
+  @if (profile(); as p) {
+    <dl>
+      <dt>Name</dt><dd>{{ p.name }}</dd>
+      <dt>Phone</dt><dd>{{ p.phone }}</dd>
+      <dt>Role</dt><dd>{{ p.role }}</dd>
+    </dl>
+  }
+
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+  <button type="button" (click)="load()">Reload profile</button>
+  <button type="button" (click)="fireThree()">Send 3 requests at once</button>
+  @if (note()) { <p>{{ note() }}</p> }
+</section>

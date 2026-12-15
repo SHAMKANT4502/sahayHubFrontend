@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, finalize, map, take, timer } from 'rxjs';
 import { AuthApi } from '../../../core/services/auth-api';
 import { AuthStore } from '../../../core/services/auth-store';
@@ -16,11 +16,18 @@ const RESEND_SECONDS = 60; // same as the backend cooldown
   styleUrl: './login.scss',
 })
 export class Login {
+  /** form builder */
   private fb = inject(FormBuilder);
+  /** Auth API */
   private api = inject(AuthApi);
+  /** Auth Store */
   private auth = inject(AuthStore);
+  /** Router */
   private router = inject(Router);
+  /** destroy Referance  */
   private destroyRef = inject(DestroyRef);
+  /** activated route */
+  private route = inject(ActivatedRoute);
 
   step = signal<'phone' | 'otp'>('phone');
   loading = signal(false);
@@ -92,7 +99,7 @@ export class Login {
       )
       .subscribe({
         next: () => {
-          this.router.navigateByUrl('/');
+          this.router.navigateByUrl(this.safeReturnUrl());
         },
         error: (err: unknown) => {
           this.error.set(apiErrorMessage(err));
@@ -109,6 +116,18 @@ export class Login {
   changeNumber(): void {
     this.step.set('phone');
     this.error.set('');
+  }
+
+  /**
+   * Only in-app paths like /account. Blocks values like //evil.com or /\evil.com.
+   *
+   * @private
+   * @return {*}  {string}
+   * @memberof Login
+   */
+  private safeReturnUrl(): string {
+    const url = this.route.snapshot.queryParamMap.get('returnUrl');
+    return url && /^\/(?![/\\])/.test(url) ? url : '/';
   }
 
   /**
