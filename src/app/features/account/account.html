@@ -14,6 +14,5 @@
   @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
 
   <button type="button" (click)="load()">Reload profile</button>
-  <button type="button" (click)="fireThree()">Send 3 requests at once</button>
   @if (note()) { <p>{{ note() }}</p> }
 </section>

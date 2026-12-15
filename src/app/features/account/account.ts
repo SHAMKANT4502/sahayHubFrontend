@@ -42,19 +42,4 @@ export class Account {
         error: (err: unknown) => this.error.set(apiErrorMessage(err)),
       });
   }
-
-  /**
-   * Developer test button: delete it after SH-47
-   *
-   * @memberof Account
-   */
-  fireThree(): void {
-    this.note.set('');
-    forkJoin([this.api.me(), this.api.me(), this.api.me()])
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => this.note.set('All 3 finished. The Network tab should show only ONE /auth/refresh call.'),
-        error: (err: unknown) => this.note.set(apiErrorMessage(err)),
-      });
-  }
 }
