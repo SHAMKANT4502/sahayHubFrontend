@@ -4,6 +4,10 @@
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
     <span class="placeholder">Donations</span>
     @if (auth.user(); as user) {
+      <a routerLink="/account" routerLinkActive="active">Account</a>
+      @if (user.role === 'ADMIN') {
+        <a routerLink="/admin" routerLinkActive="active">Admin</a>
+      }
       <span class="user">{{ user.phone }}</span>
       <button type="button" class="logout" (click)="logout()">Logout</button>
     } @else {
