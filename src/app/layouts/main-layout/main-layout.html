@@ -1,8 +1,10 @@
 <header class="navbar">
   <a routerLink="/" class="brand">SahayHub</a>
-  <nav class="nav-links">
+
+  <nav class="nav-links" aria-label="Main">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-    <span class="placeholder">Donations</span>
+    <span class="soon" title="Coming soon">Donations</span>
+
     @if (auth.user(); as user) {
       <a routerLink="/account" routerLinkActive="active">Account</a>
       @if (user.role === 'ADMIN') {
