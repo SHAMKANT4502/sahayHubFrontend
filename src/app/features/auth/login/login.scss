@@ -1,49 +1,38 @@
-.login {
-  max-width: 360px;
-  margin: 2rem auto;
+.login-page {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+}
 
-  h1 { color: #1b5e20; font-size: 1.5rem; }
-  form { display: flex; flex-direction: column; gap: 0.5rem; }
-  label { font-weight: 600; }
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 0.75rem;
+}
 
-  input {
-    padding: 0.6rem;
-    font-size: 1rem;
-    border: 1px solid #9e9e9e;
-    border-radius: 6px;
-  }
+mat-card-content { padding-top: 1.25rem; }
 
-  .phone-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    .prefix { font-weight: 600; }
-    input { flex: 1; }
-  }
+.full { width: 100%; }
 
-  button[type='submit'] {
-    margin-top: 0.5rem;
-    padding: 0.7rem;
-    font-size: 1rem;
-    color: #fff;
-    background: #1b5e20;
-    border: 0;
-    border-radius: 6px;
-    cursor: pointer;
-    &:disabled { opacity: 0.6; cursor: not-allowed; }
-  }
+button.full {
+  height: 48px;
+  margin-top: 0.25rem;
+  gap: 0.5rem;
+}
 
-  .actions { display: flex; justify-content: space-between; margin-top: 1rem; }
-  .link {
-    background: none;
-    border: 0;
-    color: #1b5e20;
-    text-decoration: underline;
-    cursor: pointer;
-    &:disabled { color: #757575; cursor: not-allowed; text-decoration: none; }
-  }
+.hint { color: var(--mat-sys-on-surface-variant); margin-top: 0; }
 
-  .hint { color: #424242; }
-  .field-error { color: #c62828; font-size: 0.875rem; margin: 0; }
-  .error { color: #c62828; font-weight: 600; margin-top: 1rem; }
+.actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+}
+
+.alert {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font-weight: 500;
 }
