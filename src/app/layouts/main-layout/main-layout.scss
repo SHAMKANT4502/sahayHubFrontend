@@ -5,62 +5,97 @@
 }
 
 .navbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1.5rem;
-  background: #1b5e20;
-  color: #fff;
+  gap: 1rem;
+  flex-wrap: wrap;
+  min-height: 64px;
+  padding: 0.5rem 1.5rem;
+  box-sizing: border-box;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 20%);
 }
 
-.brand {
-  font-size: 1.25rem;
+.brand,
+.brand:visited {
+  font-size: 1.35rem;
   font-weight: 700;
-  color: #fff;
+  letter-spacing: 0.3px;
+  color: var(--mat-sys-on-primary);
   text-decoration: none;
 }
 
 .nav-links {
   display: flex;
-  gap: 1.25rem;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
 
+  // :visited is listed on purpose: it removes the browser's default purple
   a,
-  .placeholder {
-    color: #c8e6c9;
+  a:visited {
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    color: var(--mat-sys-on-primary);
     text-decoration: none;
+    opacity: 0.9;
+    transition: background 0.15s, opacity 0.15s;
+  }
+
+  a:hover {
+    background: rgb(255 255 255 / 16%);
+    opacity: 1;
   }
 
   a.active {
-    color: #fff;
+    background: rgb(255 255 255 / 24%);
     font-weight: 600;
-    border-bottom: 2px solid #fff;
+    opacity: 1;
   }
 
-  .placeholder {
-    opacity: 0.6;
+  .soon {
+    padding: 0.5rem 0.9rem;
+    opacity: 0.55;
     cursor: default;
   }
 
-  .user { color: #fff; font-weight: 600; }
+  .user {
+    padding: 0 0.5rem;
+    font-weight: 600;
+  }
+
   .logout {
-    background: none;
-    border: 1px solid #c8e6c9;
-    color: #fff;
-    border-radius: 4px;
-    padding: 0.2rem 0.6rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgb(255 255 255 / 60%);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--mat-sys-on-primary);
+    font: inherit;
     cursor: pointer;
+    transition: background 0.15s;
+    &:hover { background: rgb(255 255 255 / 16%); }
   }
 }
 
 .content {
   flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
   padding: 1.5rem;
+  box-sizing: border-box;
 }
 
 .footer {
-  padding: 1rem;
+  padding: 1.25rem;
   text-align: center;
-  background: #f1f8e9;
-  color: #33691e;
+  background: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface-variant);
   font-size: 0.875rem;
+  p { margin: 0; }
 }
