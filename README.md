@@ -57,3 +57,27 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Authentication
+
+Users log in with their phone number and a 6-digit OTP. In development, the OTP is printed in the backend terminal, because real SMS is not set up yet.
+
+### Protected pages
+| Page | Who can open it |
+|---|---|
+| `/login` | Visitors only (logged-in users are sent to Home) |
+| `/account` | Any logged-in user |
+| `/admin` | Users with the `ADMIN` role |
+
+Visitors who open a protected page are sent to `/login`, and returned to that page after logging in. Users without the right role are sent to `/forbidden`. Page guards are only a convenience. The backend checks the token and role on every request.
+
+### Tokens
+- The **access token** (short-lived) is kept in memory only.
+- The **refresh token** is saved in `localStorage`, so a page reload keeps the user logged in.
+- The HTTP interceptor adds the access token to requests for **our API only**, never to other websites, and skips `/auth/...` endpoints.
+- When the API answers `401` with the code `TOKEN_EXPIRED`, the interceptor refreshes the session **once** and retries the request. Requests that expire together share a single refresh call. If the refresh fails, the user is logged out and sent to `/login`.
+
+### Running the tests
+```
+ng test
+```

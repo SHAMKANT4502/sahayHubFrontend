@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -31,9 +31,7 @@ export class AuthApi {
   }
 
   // Tomorrow an interceptor adds this header automatically. Today we pass it by hand.
-  me(accessToken: string): Observable<MeResponse> {
-    return this.http.get<MeResponse>(`${this.base}/users/me`, {
-      headers: new HttpHeaders({ Authorization: `Bearer ${accessToken}` }),
-    });
+  me(): Observable<MeResponse> {
+    return this.http.get<MeResponse>(`${this.base}/users/me`); // the interceptor adds the token
   }
 }
