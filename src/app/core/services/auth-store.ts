@@ -137,6 +137,30 @@ export class AuthStore {
   }
 
   /**
+   * needs profile
+   *
+   * @memberof AuthStore
+   */
+  readonly needsProfile = computed(() => {
+    const user = this._user();
+    return user !== null && !user.profileComplete;
+  });
+
+  /**
+   * update profile
+   *
+   * @param {string} name
+   * @return {*}  {Observable<PublicUser>}
+   * @memberof AuthStore
+   */
+  updateProfile(name: string): Observable<PublicUser> {
+    return this.api.updateProfile(name).pipe(
+      tap((res) => this._user.set(res.user)),
+      map((res) => res.user),
+    );
+  }
+
+  /**
    * clear local storage.
    *
    * @private
