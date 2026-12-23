@@ -67,6 +67,18 @@
   .user {
     padding: 0 0.5rem;
     font-weight: 600;
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  a.nudge,
+  a.nudge:visited {
+    background: var(--mat-sys-tertiary, #f57c00);
+    color: var(--mat-sys-on-tertiary, #ffffff);
+    font-weight: 600;
+    opacity: 1;
   }
 
   .logout {

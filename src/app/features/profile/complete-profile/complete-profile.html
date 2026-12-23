@@ -1,0 +1,36 @@
+<section class="profile-page">
+  <mat-card appearance="outlined" class="profile-card">
+    <mat-card-header>
+      <mat-card-title>{{ isEdit ? 'Edit your name' : 'Complete your profile' }}</mat-card-title>
+      <mat-card-subtitle>
+        Your name helps neighbours and NGOs know who they are dealing with.
+        Your phone number stays private until a claim is confirmed.
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>Full name</mat-label>
+          <input matInput type="text" autocomplete="name" maxlength="60" formControlName="name" />
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>Name is required.</mat-error>
+          } @else if (form.controls.name.hasError('minlength')) {
+            <mat-error>Name must be at least 2 characters.</mat-error>
+          } @else if (form.controls.name.hasError('pattern')) {
+            <mat-error>Use letters, spaces, dots, hyphens or apostrophes only.</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button type="submit" class="full" [disabled]="loading()">
+          @if (loading()) { <mat-spinner diameter="20" /> }
+          {{ loading() ? 'Saving...' : 'Save and continue' }}
+        </button>
+      </form>
+
+      @if (error()) {
+        <div class="alert" role="alert">{{ error() }}</div>
+      }
+    </mat-card-content>
+  </mat-card>
+</section>
