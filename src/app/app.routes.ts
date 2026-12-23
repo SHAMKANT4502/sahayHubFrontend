@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, roleGuard } from './core/guards/auth.guards';
 import { MainLayout } from './layouts/main-layout/main-layout';
+import { profileCompleteGuard } from '../app/core/guards/auth.guards';
 
 export const routes: Routes = [
   {
@@ -29,6 +30,12 @@ export const routes: Routes = [
       {
         path: 'forbidden',
         loadComponent: () => import('./features/forbidden/forbidden').then((m) => m.Forbidden),
+      },
+      {
+        path: 'complete-profile',
+        canActivate: [authGuard, profileCompleteGuard],
+        loadComponent: () =>
+          import('./features/profile/complete-profile/complete-profile').then((m) => m.CompleteProfile),
       },
     ],
   },

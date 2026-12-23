@@ -17,6 +17,19 @@ export const authGuard: CanActivateFn = (_route, state) => {
   );
 };
 
+// Logged-in users without a real name go to the profile screen first
+export const profileCompleteGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthStore);
+  const router = inject(Router);
+  return auth.ready$.pipe(
+    map(() =>
+      auth.needsProfile()
+        ? router.createUrlTree(['/complete-profile'], { queryParams: { returnUrl: state.url } })
+        : true,
+    ),
+  );
+};
+
 // Visitors only (the login page). Logged-in users go home.
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthStore);
