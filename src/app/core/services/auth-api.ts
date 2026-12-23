@@ -30,6 +30,10 @@ export class AuthApi {
     return this.http.post<{ message: string }>(`${this.base}/auth/logout`, { refreshToken });
   }
 
+  updateProfile(name: string): Observable<MeResponse> {
+    return this.http.patch<MeResponse>(`${this.base}/users/me`, { name });
+  }
+  
   // Tomorrow an interceptor adds this header automatically. Today we pass it by hand.
   me(): Observable<MeResponse> {
     return this.http.get<MeResponse>(`${this.base}/users/me`); // the interceptor adds the token

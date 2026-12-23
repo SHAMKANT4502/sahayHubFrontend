@@ -35,3 +35,11 @@ export interface ApiErrorBody {
     details?: { field: string; message: string }[];
   };
 }
+
+export interface PublicUser {
+  id: number;
+  name: string;
+  phone: string;
+  role: Role;
+  profileComplete: boolean;
+}

@@ -6,6 +6,7 @@ import { Subscription, finalize, map, take, timer } from 'rxjs';
 import { AuthApi } from '../../../core/services/auth-api';
 import { AuthStore } from '../../../core/services/auth-store';
 import { apiErrorMessage } from '../../../core/utils/api-error';
+import {safeReturnUrl} from '../../../core/utils/safe-return-url';
 
 
 import { MatButtonModule } from '@angular/material/button';
@@ -112,9 +113,14 @@ export class Login {
         finalize(() => this.loading.set(false)),
       )
       .subscribe({
-        next: () => {
-          this.router.navigateByUrl(this.safeReturnUrl());
-        },
+       next: (res) => {
+          const target = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+          if (res.user.profileComplete) {
+            this.router.navigateByUrl(target);
+          } else {
+            this.router.navigate(['/complete-profile'], { queryParams: { returnUrl: target } });
+          }
+      },
         error: (err: unknown) => {
           this.error.set(apiErrorMessage(err));
           this.otpForm.reset();
@@ -130,18 +136,6 @@ export class Login {
   changeNumber(): void {
     this.step.set('phone');
     this.error.set('');
-  }
-
-  /**
-   * Only in-app paths like /account. Blocks values like //evil.com or /\evil.com.
-   *
-   * @private
-   * @return {*}  {string}
-   * @memberof Login
-   */
-  private safeReturnUrl(): string {
-    const url = this.route.snapshot.queryParamMap.get('returnUrl');
-    return url && /^\/(?![/\\])/.test(url) ? url : '/';
   }
 
   /**
