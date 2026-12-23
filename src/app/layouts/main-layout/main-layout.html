@@ -10,7 +10,10 @@
       @if (user.role === 'ADMIN') {
         <a routerLink="/admin" routerLinkActive="active">Admin</a>
       }
-      <span class="user">{{ user.phone }}</span>
+      @if (!user.profileComplete) {
+        <a routerLink="/complete-profile" routerLinkActive="active" class="nudge">Complete profile</a>
+      }
+      <span class="user">{{ user.profileComplete ? user.name : user.phone }}</span>
       <button type="button" class="logout" (click)="logout()">Logout</button>
     } @else {
       <a routerLink="/login" routerLinkActive="active">Login</a>

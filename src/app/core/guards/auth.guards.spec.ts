@@ -6,12 +6,14 @@ import { firstValueFrom, isObservable, of } from 'rxjs';
 import { Role } from '../models/auth';
 import { AuthStore } from '../services/auth-store';
 import { authGuard, guestGuard, roleGuard } from './auth.guards';
+import { profileCompleteGuard } from '../guards/auth.guards';
 
-function setup(role: Role | null): Router {
+function setup(role: Role | null, profileComplete = true): Router {
   const fakeStore = {
     ready$: of(true),
     isLoggedIn: () => role !== null,
-    user: () => (role ? { id: 1, name: 'T', phone: '+919876543210', role } : null),
+    needsProfile: () => role !== null && !profileComplete,
+    user: () => (role ? { id: 1, name: 'T', phone: '+919876543210', role, profileComplete } : null),
   };
   TestBed.configureTestingModule({
     providers: [provideRouter([]), { provide: AuthStore, useValue: fakeStore }],
@@ -65,5 +67,17 @@ describe('route guards', () => {
     const router = setup(null);
     const url = router.serializeUrl((await run(roleGuard('ADMIN'), '/admin')) as UrlTree);
     expect(url).toContain('/login');
+  });
+
+  it('profileCompleteGuard lets a complete profile through', async () => {
+    setup('CITIZEN', true);
+    expect(await run(profileCompleteGuard)).toBe(true);
+  });
+
+  it('profileCompleteGuard sends an incomplete profile to /complete-profile', async () => {
+    const router = setup('CITIZEN', false);
+    const url = router.serializeUrl((await run(profileCompleteGuard, '/account')) as UrlTree);
+    expect(url).toContain('/complete-profile');
+    expect(url).toContain('returnUrl=');
   });
 });

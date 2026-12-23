@@ -81,3 +81,19 @@ Visitors who open a protected page are sent to `/login`, and returned to that pa
 ```
 ng test
 ```
+
+## Profile
+
+New users log in with only a phone number, so they start with the placeholder name "SahayHub User" and an incomplete profile. They must add a real name before using the app's features.
+
+### Flow
+1. A new user verifies their OTP and is sent to `/complete-profile`.
+2. They enter their full name (2 to 60 characters; letters in any language, spaces, dots, hyphens and apostrophes).
+3. After saving, they continue to the page they originally wanted.
+4. On later logins, users with a completed profile go straight to that page.
+
+### Rules
+- `/account` and all future feature pages need a completed profile. Anyone with an incomplete profile is redirected to `/complete-profile`, then returned to the page they asked for.
+- The navbar shows a "Complete profile" button until the profile is done, and then shows the user's name.
+- Users can change their name later by opening `/complete-profile` again.
+- Only the name can be changed. The backend rejects any attempt to change role, phone number or other fields. The form validation in the browser is for convenience only, and the backend validates the name again.
